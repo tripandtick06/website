@@ -32,6 +32,8 @@ jobs:
       NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || 'pk_test_stub' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # as in ci.yml: tests/lib/sitemap-lastmod.test.ts compares data dates to git
 
       - uses: actions/setup-node@v4
         with:
@@ -81,6 +83,10 @@ jobs:
 
       - name: Install
         run: npm ci --no-audit --no-fund
+
+      # Same suite as ci.yml; a red test blocks the deploy.
+      - name: Test
+        run: npm test
 
       - name: Build (next-on-pages adapter)
         run: npm run build:cf
